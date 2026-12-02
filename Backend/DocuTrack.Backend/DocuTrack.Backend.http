@@ -1,0 +1,11 @@
+@DocuTrack.Backend_HostAddress = http://localhost:5024
+
+GET {{DocuTrack.Backend_HostAddress}}/health
+Accept: application/json
+
+###
+
+GET {{DocuTrack.Backend_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
