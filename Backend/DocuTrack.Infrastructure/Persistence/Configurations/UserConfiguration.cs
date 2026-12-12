@@ -11,12 +11,19 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.ToTable("USERS", t =>
         {
             t.HasCheckConstraint(
+                "CK_USERS_scope_department",
+                "([department_id] IS NULL AND [scope_department_key] = 0) OR " +
+                "([department_id] IS NOT NULL AND [department_id] > 0 AND [scope_department_key] = [department_id])");
+            t.HasCheckConstraint(
                 "CK_USERS_account_status",
                 "[account_status] IN (N'Active', N'Inactive', N'Locked')");
         });
 
         builder.HasKey(u => u.UserId)
             .HasName("PK_USERS");
+
+        builder.HasAlternateKey(u => new { u.UserId, u.ScopeDepartmentKey })
+            .HasName("UQ_USERS_user_scope_department");
 
         builder.Property(u => u.UserId)
             .HasColumnName("user_id")
@@ -25,6 +32,10 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(u => u.DepartmentId)
             .HasColumnName("department_id")
             .IsRequired(false);
+
+        builder.Property(u => u.ScopeDepartmentKey)
+            .HasColumnName("scope_department_key")
+            .IsRequired();
 
         builder.Property(u => u.FullName)
             .HasColumnName("full_name")

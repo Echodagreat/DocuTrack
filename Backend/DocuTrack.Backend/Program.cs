@@ -1,6 +1,9 @@
 using DocuTrack.Backend.Configuration;
 using DocuTrack.Backend.Middleware;
+using DocuTrack.Application.Services;
 using DocuTrack.Infrastructure;
+using DocuTrack.Infrastructure.Security;
+using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -25,7 +28,7 @@ else
 }
 
 builder.Services.AddInfrastructure(builder.Configuration);
-builder.Services.AddBackendFoundation(builder.Configuration);
+builder.Services.AddBackendFoundation(builder.Configuration, builder.Environment);
 
 var app = builder.Build();
 
@@ -43,6 +46,30 @@ if (app.Environment.IsDevelopment() || openApiOptions.Enabled)
 
 app.UseHttpsRedirection();
 
+app.UseAuthentication();
+app.UseMiddleware<CurrentUserContextMiddleware>();
+app.UseAuthorization();
+
 app.MapControllers();
+
+if (app.Environment.IsDevelopment())
+{
+    _ = app.Services.GetRequiredService<IOptions<JwtOptions>>().Value;
+    var runtimeConnectionString = builder.Configuration.GetConnectionString(
+        DependencyInjection.ConnectionStringName);
+
+    await using var scope = app.Services.CreateAsyncScope();
+    var bootstrapService = scope.ServiceProvider.GetRequiredService<ISuperAdminBootstrapService>();
+    var bootstrapResult = await bootstrapService.BootstrapDevelopmentSuperAdminAsync(
+        isDevelopment: true,
+        fullName: builder.Configuration["BootstrapSuperAdmin:FullName"],
+        email: builder.Configuration["BootstrapSuperAdmin:Email"],
+        password: builder.Configuration["BootstrapSuperAdmin:Password"],
+        runtimeConnectionString: runtimeConnectionString);
+
+    var logger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>()
+        .CreateLogger("SuperAdminBootstrap");
+    logger.LogInformation("Development Super Admin bootstrap: {Result}", bootstrapResult.Message);
+}
 
 app.Run();

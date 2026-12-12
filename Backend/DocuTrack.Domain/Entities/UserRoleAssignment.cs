@@ -9,6 +9,8 @@ public class UserRoleAssignment
     public int UserId { get; set; }
     public int RoleId { get; set; }
     public int? DepartmentId { get; set; }
+    public int ScopeDepartmentKey { get; set; }
+    public string AssignmentScope { get; set; } = string.Empty;
     public int? AssignedBy { get; set; }
     public DateTime AssignedAt { get; set; }
 

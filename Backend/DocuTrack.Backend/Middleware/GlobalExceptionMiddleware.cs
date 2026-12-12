@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Text.Json;
+using DocuTrack.Domain.Exceptions;
 using DocuTrack.Shared.Models;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
@@ -97,6 +98,10 @@ public sealed class GlobalExceptionMiddleware
         context.Response.Clear();
         context.Response.StatusCode = statusCode;
         context.Response.ContentType = "application/json; charset=utf-8";
+        if (exception is RateLimitExceededException rateLimitException)
+        {
+            context.Response.Headers.RetryAfter = rateLimitException.RetryAfterSeconds.ToString();
+        }
 
         await JsonSerializer.SerializeAsync(context.Response.Body, response, JsonOptions);
     }
@@ -105,6 +110,24 @@ public sealed class GlobalExceptionMiddleware
     {
         return exception switch
         {
+            AuthenticationFailedException or AccountAccessBlockedException => (
+                StatusCodes.Status401Unauthorized,
+                "AuthenticationFailed",
+                "Invalid email or password."),
+            RateLimitExceededException => (
+                StatusCodes.Status429TooManyRequests,
+                "TooManyRequests",
+                "Too many failed login attempts. Please try again later."),
+            DomainValidationException validationException => (
+                StatusCodes.Status400BadRequest,
+                "ValidationFailed",
+                validationException.Message),
+            ForbiddenAccessException forbiddenException => (
+                StatusCodes.Status403Forbidden,
+                "Forbidden",
+                _environment.IsDevelopment()
+                    ? forbiddenException.Message
+                    : "You are not authorized to perform this operation."),
             ArgumentException argEx => (
                 StatusCodes.Status400BadRequest,
                 "InvalidArgument",

@@ -8,7 +8,15 @@ public class UserRoleAssignmentConfiguration : IEntityTypeConfiguration<UserRole
 {
     public void Configure(EntityTypeBuilder<UserRoleAssignment> builder)
     {
-        builder.ToTable("USER_ROLE_ASSIGNMENTS");
+        builder.ToTable("USER_ROLE_ASSIGNMENTS", t =>
+        {
+            t.HasCheckConstraint(
+                "CK_URA_scope_department",
+                "(CONVERT(varbinary(60), [assignment_scope]) = CONVERT(varbinary(60), N'System') " +
+                "AND [department_id] IS NULL AND [scope_department_key] = 0) OR " +
+                "(CONVERT(varbinary(60), [assignment_scope]) = CONVERT(varbinary(60), N'Department') " +
+                "AND [department_id] IS NOT NULL AND [department_id] > 0 AND [scope_department_key] = [department_id])");
+        });
 
         builder.HasKey(a => a.AssignmentId)
             .HasName("PK_USER_ROLE_ASSIGNMENTS");
@@ -29,6 +37,15 @@ public class UserRoleAssignmentConfiguration : IEntityTypeConfiguration<UserRole
             .HasColumnName("department_id")
             .IsRequired(false);
 
+        builder.Property(a => a.ScopeDepartmentKey)
+            .HasColumnName("scope_department_key")
+            .IsRequired();
+
+        builder.Property(a => a.AssignmentScope)
+            .HasColumnName("assignment_scope")
+            .HasMaxLength(30)
+            .IsRequired();
+
         builder.Property(a => a.AssignedBy)
             .HasColumnName("assigned_by")
             .IsRequired(false);
@@ -41,14 +58,16 @@ public class UserRoleAssignmentConfiguration : IEntityTypeConfiguration<UserRole
 
         builder.HasOne(a => a.User)
             .WithMany(u => u.RoleAssignments)
-            .HasForeignKey(a => a.UserId)
-            .HasConstraintName("FK_URA_USERS_user")
+            .HasForeignKey(a => new { a.UserId, a.ScopeDepartmentKey })
+            .HasPrincipalKey(u => new { u.UserId, u.ScopeDepartmentKey })
+            .HasConstraintName("FK_URA_USERS_scope")
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(a => a.Role)
             .WithMany(r => r.UserRoleAssignments)
-            .HasForeignKey(a => a.RoleId)
-            .HasConstraintName("FK_URA_ROLES_role")
+            .HasForeignKey(a => new { a.RoleId, a.AssignmentScope })
+            .HasPrincipalKey(r => new { r.RoleId, r.RoleScope })
+            .HasConstraintName("FK_URA_ROLES_scope")
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(a => a.Department)

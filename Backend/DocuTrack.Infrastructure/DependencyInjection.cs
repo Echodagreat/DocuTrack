@@ -1,4 +1,7 @@
+using DocuTrack.Application.Security;
 using DocuTrack.Infrastructure.Persistence;
+using DocuTrack.Infrastructure.Security;
+using DocuTrack.Domain.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -17,11 +20,10 @@ public static class DependencyInjection
         IConfiguration configuration)
     {
         var connectionString = configuration.GetConnectionString(ConnectionStringName);
-        if (string.IsNullOrWhiteSpace(connectionString))
+        if (!DevelopmentDatabaseTargetValidator.TryValidate(connectionString, out var targetError))
         {
             throw new InvalidOperationException(
-                $"Connection string '{ConnectionStringName}' is not configured. " +
-                "Configure it via environment variables, user secrets, or environment-specific appsettings.");
+                $"Unsafe or missing {ConnectionStringName} configuration. {targetError}");
         }
 
         services.AddDbContext<DocuTrackDbContext>(options =>
@@ -33,7 +35,12 @@ public static class DependencyInjection
             });
         });
 
+        services.AddSingleton<IDevelopmentDatabaseTargetValidator, DevelopmentDatabaseTargetValidator>();
         services.AddScoped<IDatabaseConnectivityChecker, DatabaseConnectivityChecker>();
+        services.AddScoped<IUserAuthStore, UserAuthStore>();
+        services.AddScoped<IActivityAuditStore, ActivityAuditStore>();
+        services.AddScoped<IPasswordHashingService, PasswordHashingService>();
+        services.AddScoped<IJwtTokenService, JwtTokenService>();
 
         return services;
     }

@@ -672,6 +672,9 @@ namespace DocuTrack.Infrastructure.Persistence.Migrations
                     b.HasKey("UserId")
                         .HasName("PK_USERS");
 
+                    b.HasAlternateKey("UserId", "DepartmentId")
+                        .HasName("UQ_USERS_user_dept");
+
                     b.HasIndex("Email")
                         .IsUnique()
                         .HasDatabaseName("UQ_USERS_email");
@@ -816,6 +819,14 @@ namespace DocuTrack.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("DocuTrack.Domain.Entities.ApprovalRoutingRule", b =>
                 {
+                    b.HasOne("DocuTrack.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("ApproverUserId", "DepartmentId")
+                        .HasPrincipalKey("UserId", "DepartmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_ARR_USERS_approver_dept");
+
                     b.HasOne("DocuTrack.Domain.Entities.User", "ApproverUser")
                         .WithMany("ApproverRoutingRules")
                         .HasForeignKey("ApproverUserId")
@@ -989,6 +1000,13 @@ namespace DocuTrack.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_URA_ROLES_role");
+
+                    b.HasOne("DocuTrack.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId", "DepartmentId")
+                        .HasPrincipalKey("UserId", "DepartmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_URA_USERS_dept");
 
                     b.HasOne("DocuTrack.Domain.Entities.User", "User")
                         .WithMany("RoleAssignments")

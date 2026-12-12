@@ -12,12 +12,27 @@ public class RoleConfiguration : IEntityTypeConfiguration<Role>
         builder.ToTable("ROLES", t =>
         {
             t.HasCheckConstraint(
+                "CK_ROLES_approved_name_scope",
+                "(CONVERT(varbinary(100), [role_name]) = CONVERT(varbinary(100), N'Super Admin') " +
+                "AND CONVERT(varbinary(60), [role_scope]) = CONVERT(varbinary(60), N'System')) OR " +
+                "(CONVERT(varbinary(100), [role_name]) = CONVERT(varbinary(100), N'Department Admin') " +
+                "AND CONVERT(varbinary(60), [role_scope]) = CONVERT(varbinary(60), N'Department')) OR " +
+                "(CONVERT(varbinary(100), [role_name]) = CONVERT(varbinary(100), N'Department User') " +
+                "AND CONVERT(varbinary(60), [role_scope]) = CONVERT(varbinary(60), N'Department')) OR " +
+                "(CONVERT(varbinary(100), [role_name]) = CONVERT(varbinary(100), N'Approver') " +
+                "AND CONVERT(varbinary(60), [role_scope]) = CONVERT(varbinary(60), N'Department')) OR " +
+                "(CONVERT(varbinary(100), [role_name]) = CONVERT(varbinary(100), N'Records Manager') " +
+                "AND CONVERT(varbinary(60), [role_scope]) = CONVERT(varbinary(60), N'Department'))");
+            t.HasCheckConstraint(
                 "CK_ROLES_role_scope",
                 "[role_scope] IN (N'System', N'Department')");
         });
 
         builder.HasKey(r => r.RoleId)
             .HasName("PK_ROLES");
+
+        builder.HasAlternateKey(r => new { r.RoleId, r.RoleScope })
+            .HasName("UQ_ROLES_role_scope");
 
         builder.Property(r => r.RoleId)
             .HasColumnName("role_id")

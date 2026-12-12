@@ -69,8 +69,9 @@ public class ApprovalRoutingRuleConfiguration : IEntityTypeConfiguration<Approva
 
         builder.HasOne(r => r.ApproverUser)
             .WithMany(u => u.ApproverRoutingRules)
-            .HasForeignKey(r => r.ApproverUserId)
-            .HasConstraintName("FK_ARR_USERS_approver")
+            .HasForeignKey(r => new { r.ApproverUserId, r.DepartmentId })
+            .HasPrincipalKey(u => new { u.UserId, u.ScopeDepartmentKey })
+            .HasConstraintName("FK_ARR_USERS_approver_scope")
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(r => r.CreatedByUser)

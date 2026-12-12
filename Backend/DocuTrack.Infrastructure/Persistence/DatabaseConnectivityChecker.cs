@@ -44,6 +44,12 @@ public sealed class DatabaseConnectivityChecker : IDatabaseConnectivityChecker
             _ = await _dbContext.Roles.AsNoTracking().CountAsync(cancellationToken);
             var pendingMigrations = await _dbContext.Database.GetPendingMigrationsAsync(cancellationToken);
             var pendingCount = pendingMigrations.Count();
+            if (pendingCount > 0)
+            {
+                _logger.LogWarning(
+                    "Database health check found {PendingMigrationCount} pending migration(s).",
+                    pendingCount);
+            }
 
             return new DatabaseConnectivityStatus(true, pendingCount, null);
         }

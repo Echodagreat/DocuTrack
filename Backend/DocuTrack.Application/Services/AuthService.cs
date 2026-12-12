@@ -21,9 +21,14 @@ public interface IAuthService
 
     Task<CurrentUserContext> GetCurrentUserAsync(
         int userId,
+        string tokenId,
+        string credentialStamp,
         CancellationToken cancellationToken = default);
 
-    Task LogoutAsync(int userId, CancellationToken cancellationToken = default);
+    Task LogoutAsync(
+        int userId,
+        string tokenId,
+        CancellationToken cancellationToken = default);
 
     Task ChangePasswordAsync(
         int userId,
@@ -74,8 +79,16 @@ public sealed class AuthService : IAuthService
         }
 
         var normalizedEmail = email.Trim().ToLowerInvariant();
-        var (isBlocked, retryAfterSeconds) = _attemptTracker.CheckBlocked(normalizedEmail, clientIp);
-        if (isBlocked)
+        if (normalizedEmail.Length > 100 || password.Length > 255)
+        {
+            throw new DomainValidationException("Email or password exceeds the maximum supported length.");
+        }
+
+        var reservation = await _attemptTracker.BeginAttemptAsync(
+            normalizedEmail,
+            clientIp,
+            cancellationToken);
+        if (reservation.IsBlocked)
         {
             await _auditStore.WriteAsync(
                 null,
@@ -84,74 +97,94 @@ public sealed class AuthService : IAuthService
                 cancellationToken);
 
             throw new RateLimitExceededException(
-                retryAfterSeconds,
+                reservation.RetryAfterSeconds,
                 "Too many failed login attempts. Please try again later.");
         }
 
-        var user = await _userAuthStore.GetByEmailWithAccessAsync(normalizedEmail, cancellationToken);
-        if (user is null)
+        var reservationCompleted = false;
+        try
         {
-            // Spend comparable PBKDF2 verification time to prevent timing-based user enumeration.
-            _ = _passwordHasher.VerifyPassword(DummyUser, _dummyHash.Value, password);
-            _attemptTracker.RecordFailure(normalizedEmail, clientIp);
+            var user = await _userAuthStore.GetByEmailWithAccessAsync(normalizedEmail, cancellationToken);
+            if (user is null)
+            {
+                // Spend comparable PBKDF2 verification time to prevent timing-based user enumeration.
+                _ = _passwordHasher.VerifyPassword(DummyUser, _dummyHash.Value, password);
+                await _attemptTracker.RecordFailureAsync(reservation, null, cancellationToken);
+                reservationCompleted = true;
+                await _auditStore.WriteAsync(
+                    null,
+                    ActivityTypes.LoginFailed,
+                    "Failed login attempt.",
+                    cancellationToken);
 
-            await _auditStore.WriteAsync(
-                null,
-                ActivityTypes.LoginFailed,
-                "Failed login attempt for unknown email.",
-                cancellationToken);
+                throw new AuthenticationFailedException();
+            }
 
-            throw new AuthenticationFailedException();
-        }
+            var passwordResult = _passwordHasher.VerifyPassword(user, user.PasswordHash, password);
+            if (passwordResult == PasswordCheckResult.Failed)
+            {
+                await _attemptTracker.RecordFailureAsync(reservation, user.UserId, cancellationToken);
+                reservationCompleted = true;
+                await _auditStore.WriteAsync(
+                    user.UserId,
+                    ActivityTypes.LoginFailed,
+                    "Failed login attempt.",
+                    cancellationToken);
 
-        var passwordResult = _passwordHasher.VerifyPassword(user, user.PasswordHash, password);
-        if (passwordResult == PasswordCheckResult.Failed)
-        {
-            _attemptTracker.RecordFailure(normalizedEmail, clientIp);
+                throw new AuthenticationFailedException();
+            }
 
+            EnsureAccountAndDepartmentActive(user, out var blockedErrorCode, out var blockedMessage);
+            if (blockedErrorCode is not null)
+            {
+                await _attemptTracker.RecordFailureAsync(reservation, user.UserId, cancellationToken);
+                reservationCompleted = true;
+                await _auditStore.WriteAsync(
+                    user.UserId,
+                    ActivityTypes.LoginFailed,
+                    "Login attempt was rejected for account status.",
+                    cancellationToken);
+
+                throw new AccountAccessBlockedException(blockedErrorCode, blockedMessage!);
+            }
+
+            if (passwordResult == PasswordCheckResult.SuccessRehashNeeded)
+            {
+                var upgradedHash = _passwordHasher.HashPassword(user, password);
+                await _userAuthStore.UpdatePasswordHashAsync(user.UserId, upgradedHash, cancellationToken);
+            }
+
+            var token = _jwtTokenService.GenerateAccessToken(user);
+            await _attemptTracker.RecordSuccessAsync(reservation, user.UserId, cancellationToken);
+            reservationCompleted = true;
             await _auditStore.WriteAsync(
                 user.UserId,
-                ActivityTypes.LoginFailed,
-                "Failed login attempt due to invalid password.",
+                ActivityTypes.LoginSucceeded,
+                "User authenticated successfully.",
                 cancellationToken);
 
-            throw new AuthenticationFailedException();
+            return new AuthLoginResult(token.AccessToken, token.ExpiresAtUtc, MapContext(user));
         }
-
-        EnsureAccountAndDepartmentActive(user, out var blockedErrorCode, out var blockedMessage);
-        if (blockedErrorCode is not null)
+        finally
         {
-            await _auditStore.WriteAsync(
-                user.UserId,
-                ActivityTypes.LoginFailed,
-                $"Login blocked: {blockedErrorCode}.",
-                cancellationToken);
-
-            throw new AccountAccessBlockedException(blockedErrorCode, blockedMessage!);
+            if (!reservationCompleted)
+            {
+                await _attemptTracker.RecordFailureAsync(reservation, null, CancellationToken.None);
+            }
         }
-
-        if (passwordResult == PasswordCheckResult.SuccessRehashNeeded)
-        {
-            var upgradedHash = _passwordHasher.HashPassword(user, password);
-            await _userAuthStore.UpdatePasswordHashAsync(user.UserId, upgradedHash, cancellationToken);
-        }
-
-        _attemptTracker.RecordSuccess(normalizedEmail);
-
-        var token = _jwtTokenService.GenerateAccessToken(user);
-        await _auditStore.WriteAsync(
-            user.UserId,
-            ActivityTypes.LoginSucceeded,
-            "User authenticated successfully.",
-            cancellationToken);
-
-        return new AuthLoginResult(token.AccessToken, token.ExpiresAtUtc, MapContext(user));
     }
 
     public async Task<CurrentUserContext> GetCurrentUserAsync(
         int userId,
+        string tokenId,
+        string credentialStamp,
         CancellationToken cancellationToken = default)
     {
+        if (string.IsNullOrWhiteSpace(tokenId) || string.IsNullOrWhiteSpace(credentialStamp))
+        {
+            throw new AuthenticationFailedException();
+        }
+
         var user = await _userAuthStore.GetByIdWithAccessAsync(userId, cancellationToken);
         if (user is null)
         {
@@ -164,12 +197,26 @@ public sealed class AuthService : IAuthService
             throw new AccountAccessBlockedException(blockedErrorCode, blockedMessage!);
         }
 
+        if (!_jwtTokenService.IsCredentialStampValid(user, credentialStamp))
+        {
+            throw new AuthenticationFailedException();
+        }
+
+        if (await _auditStore.IsTokenRevokedAsync(userId, tokenId, cancellationToken))
+        {
+            throw new AuthenticationFailedException();
+        }
+
         return MapContext(user);
     }
 
-    public Task LogoutAsync(int userId, CancellationToken cancellationToken = default)
+    public async Task LogoutAsync(
+        int userId,
+        string tokenId,
+        CancellationToken cancellationToken = default)
     {
-        return _auditStore.WriteAsync(
+        await _auditStore.RevokeTokenAsync(userId, tokenId, cancellationToken);
+        await _auditStore.WriteAsync(
             userId,
             ActivityTypes.UserLogout,
             "User logged out.",

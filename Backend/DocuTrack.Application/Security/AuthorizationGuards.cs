@@ -19,6 +19,16 @@ public interface IDepartmentAuthorizationGuard
         string resourceDescription,
         CancellationToken cancellationToken = default,
         params string[] allowedDepartmentRoles);
+
+    Task EnsureAssignedApproverAsync(
+        CurrentUserContext actor,
+        ApprovalRequest approvalRequest,
+        CancellationToken cancellationToken = default);
+
+    Task EnsureCanManageRecordAsync(
+        CurrentUserContext actor,
+        Document document,
+        CancellationToken cancellationToken = default);
 }
 
 public interface IRoleAssignmentGuard
@@ -34,10 +44,8 @@ public interface IRoleAssignmentGuard
 public interface ISelfApprovalGuard
 {
     Task EnsureNotSelfApprovalAsync(
-        int approverUserId,
-        int submittedBy,
-        int documentCreatedBy,
-        int versionUploadedBy,
+        CurrentUserContext actor,
+        ApprovalRequest approvalRequest,
         CancellationToken cancellationToken = default);
 }
 
@@ -129,6 +137,64 @@ public sealed class AuthorizationGuards :
         }
     }
 
+    public async Task EnsureAssignedApproverAsync(
+        CurrentUserContext actor,
+        ApprovalRequest approvalRequest,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(actor);
+        ArgumentNullException.ThrowIfNull(approvalRequest);
+
+        if (!actor.IsActive)
+        {
+            await LogDeniedAsync(actor.UserId, "Inactive user attempted an approval action.", cancellationToken);
+            throw new ForbiddenAccessException("Your account is not active.");
+        }
+
+        if (actor.IsSuperAdmin ||
+            actor.DepartmentId is not int departmentId ||
+            approvalRequest.Document is null ||
+            approvalRequest.Document.DepartmentId != departmentId ||
+            approvalRequest.AssignedApprover != actor.UserId ||
+            !actor.HasDepartmentRole(RoleNames.Approver, departmentId))
+        {
+            await LogDeniedAsync(
+                actor.UserId,
+                $"Approval action denied for RequestId={approvalRequest.RequestId}.",
+                cancellationToken);
+            throw new ForbiddenAccessException(
+                "Only the assigned Approver for this department can act on the approval request.");
+        }
+    }
+
+    public async Task EnsureCanManageRecordAsync(
+        CurrentUserContext actor,
+        Document document,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(actor);
+        ArgumentNullException.ThrowIfNull(document);
+
+        if (!actor.IsActive)
+        {
+            await LogDeniedAsync(actor.UserId, "Inactive user attempted records management.", cancellationToken);
+            throw new ForbiddenAccessException("Your account is not active.");
+        }
+
+        if (actor.IsSuperAdmin ||
+            actor.DepartmentId != document.DepartmentId ||
+            !actor.HasDepartmentRole(RoleNames.RecordsManager, document.DepartmentId) ||
+            !string.Equals(document.Status, DocumentStatuses.Approved, StringComparison.OrdinalIgnoreCase))
+        {
+            await LogDeniedAsync(
+                actor.UserId,
+                $"Records management denied for DocumentId={document.DocumentId}, DepartmentId={document.DepartmentId}.",
+                cancellationToken);
+            throw new ForbiddenAccessException(
+                "Records Managers may manage only eligible approved records in their own department.");
+        }
+    }
+
     public async Task EnsureCanAssignRoleAsync(
         CurrentUserContext actor,
         User targetUser,
@@ -212,19 +278,31 @@ public sealed class AuthorizationGuards :
     }
 
     public async Task EnsureNotSelfApprovalAsync(
-        int approverUserId,
-        int submittedBy,
-        int documentCreatedBy,
-        int versionUploadedBy,
+        CurrentUserContext actor,
+        ApprovalRequest approvalRequest,
         CancellationToken cancellationToken = default)
     {
-        if (approverUserId == submittedBy ||
-            approverUserId == documentCreatedBy ||
-            approverUserId == versionUploadedBy)
+        ArgumentNullException.ThrowIfNull(actor);
+        ArgumentNullException.ThrowIfNull(approvalRequest);
+
+        await EnsureAssignedApproverAsync(actor, approvalRequest, cancellationToken);
+
+        if (approvalRequest.Document is null || approvalRequest.Version is null)
         {
             await LogDeniedAsync(
-                approverUserId,
-                $"Self-approval attempt blocked (Approver={approverUserId}, SubmittedBy={submittedBy}, CreatedBy={documentCreatedBy}, UploadedBy={versionUploadedBy}).",
+                actor.UserId,
+                $"Approval request graph was incomplete for RequestId={approvalRequest.RequestId}.",
+                cancellationToken);
+            throw new ForbiddenAccessException("Approval ownership could not be verified.");
+        }
+
+        if (actor.UserId == approvalRequest.SubmittedBy ||
+            actor.UserId == approvalRequest.Document.CreatedBy ||
+            actor.UserId == approvalRequest.Version.UploadedBy)
+        {
+            await LogDeniedAsync(
+                actor.UserId,
+                $"Self-approval attempt blocked for RequestId={approvalRequest.RequestId}.",
                 cancellationToken);
             throw new ForbiddenAccessException(
                 "Self-approval is strictly prohibited. A user cannot approve a document they created, uploaded, or submitted.");

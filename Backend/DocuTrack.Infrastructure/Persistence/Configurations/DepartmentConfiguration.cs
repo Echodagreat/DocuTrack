@@ -11,6 +11,9 @@ public class DepartmentConfiguration : IEntityTypeConfiguration<Department>
         builder.ToTable("DEPARTMENTS", t =>
         {
             t.HasCheckConstraint(
+                "CK_DEPARTMENTS_positive_id",
+                "[department_id] > 0");
+            t.HasCheckConstraint(
                 "CK_DEPARTMENTS_status",
                 "[department_status] IN (N'Active', N'Inactive')");
         });

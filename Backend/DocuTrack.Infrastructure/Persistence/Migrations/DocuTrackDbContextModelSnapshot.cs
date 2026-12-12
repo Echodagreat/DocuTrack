@@ -239,6 +239,8 @@ namespace DocuTrack.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("CreatedBy");
 
+                    b.HasIndex("ApproverUserId", "DepartmentId");
+
                     b.HasIndex("ApproverUserId", "IsActive")
                         .HasDatabaseName("IX_ARR_approver_active");
 
@@ -393,6 +395,8 @@ namespace DocuTrack.Infrastructure.Persistence.Migrations
 
                     b.ToTable("DEPARTMENTS", null, t =>
                         {
+                            t.HasCheckConstraint("CK_DEPARTMENTS_positive_id", "[department_id] > 0");
+
                             t.HasCheckConstraint("CK_DEPARTMENTS_status", "[department_status] IN (N'Active', N'Inactive')");
                         });
                 });
@@ -582,12 +586,17 @@ namespace DocuTrack.Infrastructure.Persistence.Migrations
                     b.HasKey("RoleId")
                         .HasName("PK_ROLES");
 
+                    b.HasAlternateKey("RoleId", "RoleScope")
+                        .HasName("UQ_ROLES_role_scope");
+
                     b.HasIndex("RoleName")
                         .IsUnique()
                         .HasDatabaseName("UQ_ROLES_role_name");
 
                     b.ToTable("ROLES", null, t =>
                         {
+                            t.HasCheckConstraint("CK_ROLES_approved_name_scope", "(CONVERT(varbinary(100), [role_name]) = CONVERT(varbinary(100), N'Super Admin') AND CONVERT(varbinary(60), [role_scope]) = CONVERT(varbinary(60), N'System')) OR (CONVERT(varbinary(100), [role_name]) = CONVERT(varbinary(100), N'Department Admin') AND CONVERT(varbinary(60), [role_scope]) = CONVERT(varbinary(60), N'Department')) OR (CONVERT(varbinary(100), [role_name]) = CONVERT(varbinary(100), N'Department User') AND CONVERT(varbinary(60), [role_scope]) = CONVERT(varbinary(60), N'Department')) OR (CONVERT(varbinary(100), [role_name]) = CONVERT(varbinary(100), N'Approver') AND CONVERT(varbinary(60), [role_scope]) = CONVERT(varbinary(60), N'Department')) OR (CONVERT(varbinary(100), [role_name]) = CONVERT(varbinary(100), N'Records Manager') AND CONVERT(varbinary(60), [role_scope]) = CONVERT(varbinary(60), N'Department'))");
+
                             t.HasCheckConstraint("CK_ROLES_role_scope", "[role_scope] IN (N'System', N'Department')");
                         });
 
@@ -666,8 +675,15 @@ namespace DocuTrack.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(255)")
                         .HasColumnName("password_hash");
 
+                    b.Property<int>("ScopeDepartmentKey")
+                        .HasColumnType("int")
+                        .HasColumnName("scope_department_key");
+
                     b.HasKey("UserId")
                         .HasName("PK_USERS");
+
+                    b.HasAlternateKey("UserId", "ScopeDepartmentKey")
+                        .HasName("UQ_USERS_user_scope_department");
 
                     b.HasIndex("Email")
                         .IsUnique()
@@ -679,6 +695,8 @@ namespace DocuTrack.Infrastructure.Persistence.Migrations
                     b.ToTable("USERS", null, t =>
                         {
                             t.HasCheckConstraint("CK_USERS_account_status", "[account_status] IN (N'Active', N'Inactive', N'Locked')");
+
+                            t.HasCheckConstraint("CK_USERS_scope_department", "([department_id] IS NULL AND [scope_department_key] = 0) OR ([department_id] IS NOT NULL AND [department_id] > 0 AND [scope_department_key] = [department_id])");
                         });
                 });
 
@@ -701,6 +719,12 @@ namespace DocuTrack.Infrastructure.Persistence.Migrations
                         .HasColumnType("int")
                         .HasColumnName("assigned_by");
 
+                    b.Property<string>("AssignmentScope")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)")
+                        .HasColumnName("assignment_scope");
+
                     b.Property<int?>("DepartmentId")
                         .HasColumnType("int")
                         .HasColumnName("department_id");
@@ -708,6 +732,10 @@ namespace DocuTrack.Infrastructure.Persistence.Migrations
                     b.Property<int>("RoleId")
                         .HasColumnType("int")
                         .HasColumnName("role_id");
+
+                    b.Property<int>("ScopeDepartmentKey")
+                        .HasColumnType("int")
+                        .HasColumnName("scope_department_key");
 
                     b.Property<int>("UserId")
                         .HasColumnType("int")
@@ -719,25 +747,30 @@ namespace DocuTrack.Infrastructure.Persistence.Migrations
                     b.HasIndex("AssignedBy")
                         .HasDatabaseName("IX_URA_assigned_by");
 
-                    b.HasIndex("RoleId");
-
                     b.HasIndex("UserId")
                         .HasDatabaseName("IX_URA_user_id");
 
                     b.HasIndex("DepartmentId", "RoleId")
                         .HasDatabaseName("IX_URA_department_role");
 
+                    b.HasIndex("RoleId", "AssignmentScope");
+
                     b.HasIndex("UserId", "RoleId")
                         .IsUnique()
                         .HasDatabaseName("UX_URA_system_role")
                         .HasFilter("[department_id] IS NULL");
+
+                    b.HasIndex("UserId", "ScopeDepartmentKey");
 
                     b.HasIndex("UserId", "RoleId", "DepartmentId")
                         .IsUnique()
                         .HasDatabaseName("UX_URA_department_role")
                         .HasFilter("[department_id] IS NOT NULL");
 
-                    b.ToTable("USER_ROLE_ASSIGNMENTS", (string)null);
+                    b.ToTable("USER_ROLE_ASSIGNMENTS", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_URA_scope_department", "(CONVERT(varbinary(60), [assignment_scope]) = CONVERT(varbinary(60), N'System') AND [department_id] IS NULL AND [scope_department_key] = 0) OR (CONVERT(varbinary(60), [assignment_scope]) = CONVERT(varbinary(60), N'Department') AND [department_id] IS NOT NULL AND [department_id] > 0 AND [scope_department_key] = [department_id])");
+                        });
                 });
 
             modelBuilder.Entity("DocuTrack.Domain.Entities.ActivityLog", b =>
@@ -813,13 +846,6 @@ namespace DocuTrack.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("DocuTrack.Domain.Entities.ApprovalRoutingRule", b =>
                 {
-                    b.HasOne("DocuTrack.Domain.Entities.User", "ApproverUser")
-                        .WithMany("ApproverRoutingRules")
-                        .HasForeignKey("ApproverUserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
-                        .HasConstraintName("FK_ARR_USERS_approver");
-
                     b.HasOne("DocuTrack.Domain.Entities.User", "CreatedByUser")
                         .WithMany("CreatedRoutingRules")
                         .HasForeignKey("CreatedBy")
@@ -833,6 +859,14 @@ namespace DocuTrack.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_ARR_DEPARTMENTS");
+
+                    b.HasOne("DocuTrack.Domain.Entities.User", "ApproverUser")
+                        .WithMany("ApproverRoutingRules")
+                        .HasForeignKey("ApproverUserId", "DepartmentId")
+                        .HasPrincipalKey("UserId", "ScopeDepartmentKey")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_ARR_USERS_approver_scope");
 
                     b.HasOne("DocuTrack.Domain.Entities.Category", "Category")
                         .WithMany("ApprovalRoutingRules")
@@ -982,17 +1016,19 @@ namespace DocuTrack.Infrastructure.Persistence.Migrations
 
                     b.HasOne("DocuTrack.Domain.Entities.Role", "Role")
                         .WithMany("UserRoleAssignments")
-                        .HasForeignKey("RoleId")
+                        .HasForeignKey("RoleId", "AssignmentScope")
+                        .HasPrincipalKey("RoleId", "RoleScope")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("FK_URA_ROLES_role");
+                        .HasConstraintName("FK_URA_ROLES_scope");
 
                     b.HasOne("DocuTrack.Domain.Entities.User", "User")
                         .WithMany("RoleAssignments")
-                        .HasForeignKey("UserId")
+                        .HasForeignKey("UserId", "ScopeDepartmentKey")
+                        .HasPrincipalKey("UserId", "ScopeDepartmentKey")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("FK_URA_USERS_user");
+                        .HasConstraintName("FK_URA_USERS_scope");
 
                     b.Navigation("AssignedByUser");
 

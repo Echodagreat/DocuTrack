@@ -41,6 +41,14 @@ public static class RoleScopes
 }
 
 /// <summary>
+/// Reserved scope-key values used to represent accounts without a department.
+/// </summary>
+public static class DepartmentScopeKeys
+{
+    public const int System = 0;
+}
+
+/// <summary>
 /// Allowed approval routing rule types.
 /// </summary>
 public static class RoutingRuleTypes
@@ -107,7 +115,9 @@ public static class ActivityTypes
     public const string LoginSucceeded = "LoginSucceeded";
     public const string LoginFailed = "LoginFailed";
     public const string LoginRateLimited = "LoginRateLimited";
+    public const string LoginAttemptTracked = "LoginAttemptTracked";
     public const string UserLogout = "UserLogout";
+    public const string TokenRevoked = "TokenRevoked";
     public const string PasswordChanged = "PasswordChanged";
     public const string SuperAdminBootstrapped = "SuperAdminBootstrapped";
     public const string SuperAdminPasswordReset = "SuperAdminPasswordReset";

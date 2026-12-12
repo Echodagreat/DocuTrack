@@ -18,17 +18,13 @@ public interface ISuperAdminBootstrapService
         string? fullName,
         string? email,
         string? password,
-        CancellationToken cancellationToken = default);
-
-    Task<SuperAdminBootstrapResult> InitializeProductionSuperAdminAsync(
-        string fullName,
-        string email,
-        string password,
+        string? runtimeConnectionString,
         CancellationToken cancellationToken = default);
 
     Task ResetDevelopmentSuperAdminPasswordAsync(
         bool isDevelopment,
         string newPassword,
+        string? runtimeConnectionString,
         CancellationToken cancellationToken = default);
 }
 
@@ -40,15 +36,18 @@ public sealed class SuperAdminBootstrapService : ISuperAdminBootstrapService
     private readonly IUserAuthStore _userAuthStore;
     private readonly IPasswordHashingService _passwordHasher;
     private readonly IActivityAuditStore _auditStore;
+    private readonly IDevelopmentDatabaseTargetValidator _databaseTargetValidator;
 
     public SuperAdminBootstrapService(
         IUserAuthStore userAuthStore,
         IPasswordHashingService passwordHasher,
-        IActivityAuditStore auditStore)
+        IActivityAuditStore auditStore,
+        IDevelopmentDatabaseTargetValidator databaseTargetValidator)
     {
         _userAuthStore = userAuthStore;
         _passwordHasher = passwordHasher;
         _auditStore = auditStore;
+        _databaseTargetValidator = databaseTargetValidator;
     }
 
     public async Task<SuperAdminBootstrapResult> BootstrapDevelopmentSuperAdminAsync(
@@ -56,6 +55,7 @@ public sealed class SuperAdminBootstrapService : ISuperAdminBootstrapService
         string? fullName,
         string? email,
         string? password,
+        string? runtimeConnectionString,
         CancellationToken cancellationToken = default)
     {
         if (!isDevelopment)
@@ -65,11 +65,11 @@ public sealed class SuperAdminBootstrapService : ISuperAdminBootstrapService
                 "Development Super Admin bootstrap is disabled outside Development.");
         }
 
-        if (await _userAuthStore.AnySuperAdminExistsAsync(cancellationToken))
+        if (!_databaseTargetValidator.IsApprovedDevelopmentTarget(runtimeConnectionString))
         {
             return new SuperAdminBootstrapResult(
                 false,
-                "A Super Admin account already exists; bootstrap skipped.");
+                "Development Super Admin bootstrap skipped because the runtime database target is missing or unsafe.");
         }
 
         if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
@@ -79,23 +79,11 @@ public sealed class SuperAdminBootstrapService : ISuperAdminBootstrapService
                 "BootstrapSuperAdmin credentials are not configured in User Secrets or environment variables.");
         }
 
-        return await CreateInitialSuperAdminCoreAsync(
-            string.IsNullOrWhiteSpace(fullName) ? "System Super Admin" : fullName.Trim(),
-            email,
-            password,
-            cancellationToken);
-    }
-
-    public async Task<SuperAdminBootstrapResult> InitializeProductionSuperAdminAsync(
-        string fullName,
-        string email,
-        string password,
-        CancellationToken cancellationToken = default)
-    {
         if (await _userAuthStore.AnySuperAdminExistsAsync(cancellationToken))
         {
-            throw new InvalidOperationException(
-                "One-time Super Admin initialization aborted because a Super Admin account already exists.");
+            return new SuperAdminBootstrapResult(
+                false,
+                "A Super Admin account already exists; bootstrap skipped.");
         }
 
         return await CreateInitialSuperAdminCoreAsync(
@@ -108,12 +96,19 @@ public sealed class SuperAdminBootstrapService : ISuperAdminBootstrapService
     public async Task ResetDevelopmentSuperAdminPasswordAsync(
         bool isDevelopment,
         string newPassword,
+        string? runtimeConnectionString,
         CancellationToken cancellationToken = default)
     {
         if (!isDevelopment)
         {
             throw new InvalidOperationException(
                 "Development Super Admin password reset is strictly forbidden in non-Development environments.");
+        }
+
+        if (!_databaseTargetValidator.IsApprovedDevelopmentTarget(runtimeConnectionString))
+        {
+            throw new InvalidOperationException(
+                "Development Super Admin password reset requires the approved isolated Development database target.");
         }
 
         PasswordPolicyValidator.ValidateOrThrow(newPassword, "Super Admin password");

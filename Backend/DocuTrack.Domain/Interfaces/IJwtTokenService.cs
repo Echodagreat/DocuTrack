@@ -10,4 +10,5 @@ public sealed record GeneratedJwtToken(string AccessToken, DateTime ExpiresAtUtc
 public interface IJwtTokenService
 {
     GeneratedJwtToken GenerateAccessToken(User user);
+    bool IsCredentialStampValid(User user, string credentialStamp);
 }
