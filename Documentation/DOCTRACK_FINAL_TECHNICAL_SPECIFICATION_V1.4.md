@@ -10,8 +10,8 @@
 
 - Version: 1.4
 - Status: proposed final technical specification
-- Working copy: `D:\Codes\C#\DocuTrack_Milestone5_WorkingCopy`
-- Protected original: `D:\Codes\C#\DocuTrack`
+- Working copy: `<WORKING_COPY_ROOT>`
+- Protected original: `<PROTECTED_ORIGINAL_ROOT>`
 - SQL Server: central authoritative database
 - Application platform: WPF desktop and ASP.NET Core Web API
 - Runtime: .NET 9 / EF Core 9

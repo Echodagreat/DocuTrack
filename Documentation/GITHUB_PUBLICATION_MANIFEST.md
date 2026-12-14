@@ -1,0 +1,252 @@
+# GitHub publication manifest
+
+Prepared from the authorized Milestone 5 working copy on 2026-12-15. This is an inventory only; no commit or push has been made.
+
+## Repository and Git state
+
+- Intended remote: `https://github.com/Echodagreat/DocuTrack.git`, branch `main`.
+- Repository privacy: owner-confirmed in GitHub Settings → Danger Zone as private. Independent CLI/API verification was unavailable during this review.
+- The sole staged change is removal of `Backend/DocuTrack.Backend/appsettings.Development.json` from the Git index. Its local file remains present and ignored.
+- The intended source inventory below is not a staging instruction. QA-specific files listed under exclusions remain in the local working copy.
+
+## Intended source publication inventory
+
+The current candidate inventory contains 213 files after withholding QA account-specific material and its fixture. It includes the solution, seven projects, source, tests, migrations, safe setup examples, and general project documentation.
+
+- `.gitignore`
+- `Backend/DocuTrack.Application/Class1.cs`
+- `Backend/DocuTrack.Application/DocuTrack.Application.csproj`
+- `Backend/DocuTrack.Application/Security/AuthorizationGuards.cs`
+- `Backend/DocuTrack.Application/Security/CurrentUserContext.cs`
+- `Backend/DocuTrack.Application/Security/IDevelopmentDatabaseTargetValidator.cs`
+- `Backend/DocuTrack.Application/Security/LoginAttemptTracker.cs`
+- `Backend/DocuTrack.Application/Security/PasswordPolicyValidator.cs`
+- `Backend/DocuTrack.Application/Services/ApprovalService.cs`
+- `Backend/DocuTrack.Application/Services/ArchiveService.cs`
+- `Backend/DocuTrack.Application/Services/AuthService.cs`
+- `Backend/DocuTrack.Application/Services/CategoryService.cs`
+- `Backend/DocuTrack.Application/Services/DashboardService.cs`
+- `Backend/DocuTrack.Application/Services/DepartmentService.cs`
+- `Backend/DocuTrack.Application/Services/DocumentService.cs`
+- `Backend/DocuTrack.Application/Services/ReportService.cs`
+- `Backend/DocuTrack.Application/Services/SuperAdminBootstrapService.cs`
+- `Backend/DocuTrack.Application/Services/UserService.cs`
+- `Backend/DocuTrack.Backend/appsettings.example.json`
+- `Backend/DocuTrack.Backend/appsettings.json`
+- `Backend/DocuTrack.Backend/Configuration/BackendOptions.cs`
+- `Backend/DocuTrack.Backend/Configuration/BackendServiceRegistration.cs`
+- `Backend/DocuTrack.Backend/Configuration/DevelopmentPasswordGenerator.cs`
+- `Backend/DocuTrack.Backend/Configuration/DevelopmentStoragePathValidator.cs`
+- `Backend/DocuTrack.Backend/Configuration/JwtTokenValidationParametersFactory.cs`
+- `Backend/DocuTrack.Backend/Controllers/ActivityController.cs`
+- `Backend/DocuTrack.Backend/Controllers/ApprovalsController.cs`
+- `Backend/DocuTrack.Backend/Controllers/ArchiveController.cs`
+- `Backend/DocuTrack.Backend/Controllers/AuthController.cs`
+- `Backend/DocuTrack.Backend/Controllers/BackupController.cs`
+- `Backend/DocuTrack.Backend/Controllers/CategoriesController.cs`
+- `Backend/DocuTrack.Backend/Controllers/DashboardController.cs`
+- `Backend/DocuTrack.Backend/Controllers/DepartmentsController.cs`
+- `Backend/DocuTrack.Backend/Controllers/DocumentsController.cs`
+- `Backend/DocuTrack.Backend/Controllers/HealthController.cs`
+- `Backend/DocuTrack.Backend/Controllers/ReportsController.cs`
+- `Backend/DocuTrack.Backend/Controllers/UsersController.cs`
+- `Backend/DocuTrack.Backend/DocuTrack.Backend.csproj`
+- `Backend/DocuTrack.Backend/DocuTrack.Backend.http`
+- `Backend/DocuTrack.Backend/Middleware/CurrentUserContextMiddleware.cs`
+- `Backend/DocuTrack.Backend/Middleware/GlobalExceptionMiddleware.cs`
+- `Backend/DocuTrack.Backend/Middleware/RequestLoggingMiddleware.cs`
+- `Backend/DocuTrack.Backend/Program.cs`
+- `Backend/DocuTrack.Backend/Properties/launchSettings.json`
+- `Backend/DocuTrack.Backend/Security/AuditLogLoginAttemptTracker.cs`
+- `Backend/DocuTrack.Backend/Security/AuthorizationPolicyNames.cs`
+- `Backend/DocuTrack.Backend/Security/UserRoleAuthorizationHandler.cs`
+- `Backend/DocuTrack.Backend/Storage/DatabaseBackupService.cs`
+- `Backend/DocuTrack.Backend/Storage/LocalFileStorage.cs`
+- `Backend/DocuTrack.Domain/Class1.cs`
+- `Backend/DocuTrack.Domain/Constants/DomainConstants.cs`
+- `Backend/DocuTrack.Domain/DocuTrack.Domain.csproj`
+- `Backend/DocuTrack.Domain/Entities/ActivityLog.cs`
+- `Backend/DocuTrack.Domain/Entities/ApprovalAction.cs`
+- `Backend/DocuTrack.Domain/Entities/ApprovalRequest.cs`
+- `Backend/DocuTrack.Domain/Entities/ApprovalRoutingRule.cs`
+- `Backend/DocuTrack.Domain/Entities/ArchiveRecord.cs`
+- `Backend/DocuTrack.Domain/Entities/Category.cs`
+- `Backend/DocuTrack.Domain/Entities/Department.cs`
+- `Backend/DocuTrack.Domain/Entities/Document.cs`
+- `Backend/DocuTrack.Domain/Entities/DocumentVersion.cs`
+- `Backend/DocuTrack.Domain/Entities/Role.cs`
+- `Backend/DocuTrack.Domain/Entities/User.cs`
+- `Backend/DocuTrack.Domain/Entities/UserRoleAssignment.cs`
+- `Backend/DocuTrack.Domain/Exceptions/DomainExceptions.cs`
+- `Backend/DocuTrack.Domain/Interfaces/IActivityAuditStore.cs`
+- `Backend/DocuTrack.Domain/Interfaces/IApprovalStore.cs`
+- `Backend/DocuTrack.Domain/Interfaces/IArchiveStore.cs`
+- `Backend/DocuTrack.Domain/Interfaces/ICategoryStore.cs`
+- `Backend/DocuTrack.Domain/Interfaces/IDashboardStore.cs`
+- `Backend/DocuTrack.Domain/Interfaces/IDepartmentStore.cs`
+- `Backend/DocuTrack.Domain/Interfaces/IDocumentStore.cs`
+- `Backend/DocuTrack.Domain/Interfaces/IJwtTokenService.cs`
+- `Backend/DocuTrack.Domain/Interfaces/IPasswordHashingService.cs`
+- `Backend/DocuTrack.Domain/Interfaces/IReportingAndStorage.cs`
+- `Backend/DocuTrack.Domain/Interfaces/IUserAuthStore.cs`
+- `Backend/DocuTrack.Domain/Interfaces/IUserStore.cs`
+- `Backend/DocuTrack.Infrastructure/Class1.cs`
+- `Backend/DocuTrack.Infrastructure/DependencyInjection.cs`
+- `Backend/DocuTrack.Infrastructure/DocuTrack.Infrastructure.csproj`
+- `Backend/DocuTrack.Infrastructure/Persistence/ActivityAuditStore.cs`
+- `Backend/DocuTrack.Infrastructure/Persistence/ApprovalStore.cs`
+- `Backend/DocuTrack.Infrastructure/Persistence/ArchiveStore.cs`
+- `Backend/DocuTrack.Infrastructure/Persistence/CategoryStore.cs`
+- `Backend/DocuTrack.Infrastructure/Persistence/Configurations/ActivityLogConfiguration.cs`
+- `Backend/DocuTrack.Infrastructure/Persistence/Configurations/ApprovalActionConfiguration.cs`
+- `Backend/DocuTrack.Infrastructure/Persistence/Configurations/ApprovalRequestConfiguration.cs`
+- `Backend/DocuTrack.Infrastructure/Persistence/Configurations/ApprovalRoutingRuleConfiguration.cs`
+- `Backend/DocuTrack.Infrastructure/Persistence/Configurations/ArchiveRecordConfiguration.cs`
+- `Backend/DocuTrack.Infrastructure/Persistence/Configurations/CategoryConfiguration.cs`
+- `Backend/DocuTrack.Infrastructure/Persistence/Configurations/DepartmentConfiguration.cs`
+- `Backend/DocuTrack.Infrastructure/Persistence/Configurations/DocumentConfiguration.cs`
+- `Backend/DocuTrack.Infrastructure/Persistence/Configurations/DocumentVersionConfiguration.cs`
+- `Backend/DocuTrack.Infrastructure/Persistence/Configurations/RoleConfiguration.cs`
+- `Backend/DocuTrack.Infrastructure/Persistence/Configurations/UserConfiguration.cs`
+- `Backend/DocuTrack.Infrastructure/Persistence/Configurations/UserRoleAssignmentConfiguration.cs`
+- `Backend/DocuTrack.Infrastructure/Persistence/DashboardStore.cs`
+- `Backend/DocuTrack.Infrastructure/Persistence/DatabaseConnectivityChecker.cs`
+- `Backend/DocuTrack.Infrastructure/Persistence/DepartmentStore.cs`
+- `Backend/DocuTrack.Infrastructure/Persistence/DevelopmentDatabaseTargetValidator.cs`
+- `Backend/DocuTrack.Infrastructure/Persistence/DocumentStore.cs`
+- `Backend/DocuTrack.Infrastructure/Persistence/DocuTrackDbContext.cs`
+- `Backend/DocuTrack.Infrastructure/Persistence/DocuTrackDbContextFactory.cs`
+- `Backend/DocuTrack.Infrastructure/Persistence/Migrations/20261202040656_InitialCreate.cs`
+- `Backend/DocuTrack.Infrastructure/Persistence/Migrations/20261202040656_InitialCreate.Designer.cs`
+- `Backend/DocuTrack.Infrastructure/Persistence/Migrations/20261209114759_ScopeKeyEnforcement.cs`
+- `Backend/DocuTrack.Infrastructure/Persistence/Migrations/20261209114759_ScopeKeyEnforcement.Designer.cs`
+- `Backend/DocuTrack.Infrastructure/Persistence/Migrations/20261212073336_RemoveRedundantRoleIndex.cs`
+- `Backend/DocuTrack.Infrastructure/Persistence/Migrations/20261212073336_RemoveRedundantRoleIndex.Designer.cs`
+- `Backend/DocuTrack.Infrastructure/Persistence/Migrations/20261214052326_DocumentVisibilityAndPasswordPolicy.cs`
+- `Backend/DocuTrack.Infrastructure/Persistence/Migrations/20261214052326_DocumentVisibilityAndPasswordPolicy.Designer.cs`
+- `Backend/DocuTrack.Infrastructure/Persistence/Migrations/DocuTrackDbContextModelSnapshot.cs`
+- `Backend/DocuTrack.Infrastructure/Persistence/ReportStore.cs`
+- `Backend/DocuTrack.Infrastructure/Persistence/UserAuthStore.cs`
+- `Backend/DocuTrack.Infrastructure/Persistence/UserStore.cs`
+- `Backend/DocuTrack.Infrastructure/Security/JwtOptions.cs`
+- `Backend/DocuTrack.Infrastructure/Security/JwtTokenService.cs`
+- `Backend/DocuTrack.Infrastructure/Security/PasswordHashingService.cs`
+- `Desktop/DocuTrack.Desktop/App.xaml`
+- `Desktop/DocuTrack.Desktop/App.xaml.cs`
+- `Desktop/DocuTrack.Desktop/appsettings.example.json`
+- `Desktop/DocuTrack.Desktop/AssemblyInfo.cs`
+- `Desktop/DocuTrack.Desktop/Assets/DocuTrack.jpg`
+- `Desktop/DocuTrack.Desktop/DocuTrack.Desktop.csproj`
+- `Desktop/DocuTrack.Desktop/Infrastructure/Converters.cs`
+- `Desktop/DocuTrack.Desktop/Infrastructure/ObservableObject.cs`
+- `Desktop/DocuTrack.Desktop/Infrastructure/RelayCommand.cs`
+- `Desktop/DocuTrack.Desktop/MainWindow.xaml`
+- `Desktop/DocuTrack.Desktop/MainWindow.xaml.cs`
+- `Desktop/DocuTrack.Desktop/Services/ApiClient.cs`
+- `Desktop/DocuTrack.Desktop/Services/ApiException.cs`
+- `Desktop/DocuTrack.Desktop/Services/AppSettings.cs`
+- `Desktop/DocuTrack.Desktop/Services/SessionService.cs`
+- `Desktop/DocuTrack.Desktop/Themes/Styles.xaml`
+- `Desktop/DocuTrack.Desktop/ViewModels/AccountViewModel.cs`
+- `Desktop/DocuTrack.Desktop/ViewModels/ActivityViewModel.cs`
+- `Desktop/DocuTrack.Desktop/ViewModels/ApprovalsViewModel.cs`
+- `Desktop/DocuTrack.Desktop/ViewModels/ArchiveViewModel.cs`
+- `Desktop/DocuTrack.Desktop/ViewModels/BackupViewModel.cs`
+- `Desktop/DocuTrack.Desktop/ViewModels/CategoriesViewModel.cs`
+- `Desktop/DocuTrack.Desktop/ViewModels/ChangePasswordViewModel.cs`
+- `Desktop/DocuTrack.Desktop/ViewModels/DashboardViewModel.cs`
+- `Desktop/DocuTrack.Desktop/ViewModels/DepartmentsViewModel.cs`
+- `Desktop/DocuTrack.Desktop/ViewModels/DocumentsViewModel.cs`
+- `Desktop/DocuTrack.Desktop/ViewModels/LoginViewModel.cs`
+- `Desktop/DocuTrack.Desktop/ViewModels/MainViewModel.cs`
+- `Desktop/DocuTrack.Desktop/ViewModels/ReportsViewModel.cs`
+- `Desktop/DocuTrack.Desktop/ViewModels/SessionRoleChecks.cs`
+- `Desktop/DocuTrack.Desktop/ViewModels/UsersViewModel.cs`
+- `Desktop/DocuTrack.Desktop/Views/AccountView.xaml`
+- `Desktop/DocuTrack.Desktop/Views/AccountView.xaml.cs`
+- `Desktop/DocuTrack.Desktop/Views/ActivityView.xaml`
+- `Desktop/DocuTrack.Desktop/Views/ActivityView.xaml.cs`
+- `Desktop/DocuTrack.Desktop/Views/ApprovalsView.xaml`
+- `Desktop/DocuTrack.Desktop/Views/ApprovalsView.xaml.cs`
+- `Desktop/DocuTrack.Desktop/Views/ArchiveView.xaml`
+- `Desktop/DocuTrack.Desktop/Views/ArchiveView.xaml.cs`
+- `Desktop/DocuTrack.Desktop/Views/BackupView.xaml`
+- `Desktop/DocuTrack.Desktop/Views/BackupView.xaml.cs`
+- `Desktop/DocuTrack.Desktop/Views/CategoriesView.xaml`
+- `Desktop/DocuTrack.Desktop/Views/CategoriesView.xaml.cs`
+- `Desktop/DocuTrack.Desktop/Views/ChangePasswordWindow.xaml`
+- `Desktop/DocuTrack.Desktop/Views/ChangePasswordWindow.xaml.cs`
+- `Desktop/DocuTrack.Desktop/Views/DashboardView.xaml`
+- `Desktop/DocuTrack.Desktop/Views/DashboardView.xaml.cs`
+- `Desktop/DocuTrack.Desktop/Views/DepartmentsView.xaml`
+- `Desktop/DocuTrack.Desktop/Views/DepartmentsView.xaml.cs`
+- `Desktop/DocuTrack.Desktop/Views/DocumentsView.xaml`
+- `Desktop/DocuTrack.Desktop/Views/DocumentsView.xaml.cs`
+- `Desktop/DocuTrack.Desktop/Views/LoginWindow.xaml`
+- `Desktop/DocuTrack.Desktop/Views/LoginWindow.xaml.cs`
+- `Desktop/DocuTrack.Desktop/Views/ReportsView.xaml`
+- `Desktop/DocuTrack.Desktop/Views/ReportsView.xaml.cs`
+- `Desktop/DocuTrack.Desktop/Views/UsersView.xaml`
+- `Desktop/DocuTrack.Desktop/Views/UsersView.xaml.cs`
+- `Documentation/APPROVAL_WORKFLOW_RULES.md`
+- `Documentation/BASE44_DESIGN_TRANSLATION.md`
+- `Documentation/DOCTRACK_COMPLETE_PROJECT_HANDOFF.md`
+- `Documentation/DOCTRACK_FINAL_ARCHITECTURE_DECISIONS.md`
+- `Documentation/DOCTRACK_FINAL_TECHNICAL_SPECIFICATION_V1.4.md`
+- `Documentation/GITHUB_PUBLICATION_MANIFEST.md`
+- `Documentation/IMPLEMENTATION_STATUS.md`
+- `Documentation/MILESTONE5_COMPLETION_AND_SECURITY_REVIEW.md`
+- `Documentation/MILESTONE5_SECURITY_CONFIGURATION.md`
+- `Documentation/OFFLINE_SECURITY_AND_VISIBILITY_ARCHITECTURE_DECISIONS.md`
+- `DocuTrack/DocuTrack.sln`
+- `README.md`
+- `Shared/DocuTrack.Shared/Class1.cs`
+- `Shared/DocuTrack.Shared/DocuTrack.Shared.csproj`
+- `Shared/DocuTrack.Shared/Models/Activity/ActivityContracts.cs`
+- `Shared/DocuTrack.Shared/Models/ApiErrorResponse.cs`
+- `Shared/DocuTrack.Shared/Models/Approvals/ApprovalContracts.cs`
+- `Shared/DocuTrack.Shared/Models/Auth/AuthContracts.cs`
+- `Shared/DocuTrack.Shared/Models/Backup/BackupContracts.cs`
+- `Shared/DocuTrack.Shared/Models/Categories/CategoryContracts.cs`
+- `Shared/DocuTrack.Shared/Models/Dashboard/DashboardSummaryDto.cs`
+- `Shared/DocuTrack.Shared/Models/Departments/DepartmentContracts.cs`
+- `Shared/DocuTrack.Shared/Models/Documents/DocumentContracts.cs`
+- `Shared/DocuTrack.Shared/Models/HealthStatusResponse.cs`
+- `Shared/DocuTrack.Shared/Models/Reports/ReportContracts.cs`
+- `Shared/DocuTrack.Shared/Models/Users/UserContracts.cs`
+- `Tests/DocuTrack.Security.Tests/AuthorizationTests.cs`
+- `Tests/DocuTrack.Security.Tests/AuthServiceTests.cs`
+- `Tests/DocuTrack.Security.Tests/BootstrapHealthAndMiddlewareTests.cs`
+- `Tests/DocuTrack.Security.Tests/DepartmentAndDashboardTests.cs`
+- `Tests/DocuTrack.Security.Tests/DevelopmentEnvironmentSafetyTests.cs`
+- `Tests/DocuTrack.Security.Tests/DocuTrack.Security.Tests.csproj`
+- `Tests/DocuTrack.Security.Tests/GlobalUsings.cs`
+- `Tests/DocuTrack.Security.Tests/PasswordAndJwtTests.cs`
+- `Tests/DocuTrack.Security.Tests/PersistenceAndThrottleTests.cs`
+- `Tests/DocuTrack.Security.Tests/ScopeKeyModelTests.cs`
+- `Tests/DocuTrack.Security.Tests/TestDoubles.cs`
+- `Tests/DocuTrack.Security.Tests/UserAndCategoryAdministrationTests.cs`
+
+## Withheld from the initial publication
+
+- `Backend/DocuTrack.Backend/appsettings.Development.json` — local Development configuration, removed from the Git index by the already authorized cached removal; retained locally and ignored. Do not publish its contents.
+- `Desktop/DocuTrack.Desktop/appsettings.json` and per-user IDE settings — local-only configuration excluded by ignore rules.
+- `scripts/IsolationApiCheck.ps1` and `scripts/RunTargetedVerification.ps1` — contain temporary test-account identifiers and test-specific targets. Preserve locally; sanitize and review before a later publication.
+- `Documentation/Evidence/MILESTONE5_ISOLATION_API_CHECK_2026-12-14.txt`, `Documentation/Evidence/MILESTONE5_TARGETED_VERIFICATION_2026-12-14.txt`, `Documentation/MILESTONE5_QA_CLOSURE_REPORT.md`, and `Documentation/MILESTONE5_REMAINING_SECURITY_VERIFICATION_PLAN.md` — QA artifacts; some contain temporary account identifiers or test-record details. Preserve locally; sanitize/review before publication.
+- `TEMP_DEV_WORKFLOW_FIXTURE.txt` — synthetic download fixture used by the withheld isolation script; withhold with that script.
+- SQL Server backups, database files, RAR transfer archives, document storage, uploaded documents, User Secrets, environment secrets, build output, IDE caches, and runtime storage. None are present in the current publication candidate inventory.
+
+## Security and portability review
+
+- `Backend/DocuTrack.Backend/appsettings.example.json` is included as a safe configuration template. Keep real credentials and signing keys in User Secrets or environment variables.
+- The synthetic signing-key literal in `Tests/DocuTrack.Security.Tests/PasswordAndJwtTests.cs` is used in a test that verifies rejection of an undersized key. The exact literal was found only in that test source within the candidate files; it is not production configuration.
+- Machine-specific Development path checks remain in backend validation and safety tests. Do not weaken them for publication. Related technical documents also include machine-specific path references; review portability and path disclosure before public reuse.
+- `.gitignore` excludes Development settings, local databases/backups, runtime storage, local secrets, build output, and the specifically named presentation archives/storage folder.
+
+## Excluded local transfer artifacts
+
+The named Development backup, database/document RAR archives, and `DocuTrack_DevelopmentStorage` folder are absent from the working-copy root and from the candidate inventory. Exact ignore rules protect the named archives and storage folder if copied into the root later; database backup extensions and runtime storage patterns are also ignored.
+
+## Database deployment
+
+The EF Core migration source and model snapshot are included. No live database file or backup is included. A clean clone must configure its own Development connection and apply migrations through the documented setup workflow; do not run the Super Admin bootstrap against a restored existing database.

@@ -437,6 +437,12 @@ namespace DocuTrack.Infrastructure.Persistence.Migrations
                         .HasColumnType("date")
                         .HasColumnName("document_date");
 
+                    b.Property<bool>("OfflineAllowed")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false)
+                        .HasColumnName("offline_allowed");
+
                     b.Property<string>("ReferenceNo")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -460,6 +466,14 @@ namespace DocuTrack.Infrastructure.Persistence.Migrations
                         .HasColumnType("datetime2(7)")
                         .HasColumnName("updated_at")
                         .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<string>("VisibilityScope")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasDefaultValue("Private")
+                        .HasColumnName("visibility_scope");
 
                     b.HasKey("DocumentId")
                         .HasName("PK_DOCUMENTS");
@@ -486,6 +500,8 @@ namespace DocuTrack.Infrastructure.Persistence.Migrations
                     b.ToTable("DOCUMENTS", null, t =>
                         {
                             t.HasCheckConstraint("CK_DOCUMENTS_status", "[status] IN (N'Draft', N'PendingApproval', N'Approved', N'Rejected', N'Archived')");
+
+                            t.HasCheckConstraint("CK_DOCUMENTS_visibility_scope", "[visibility_scope] IN (N'Private', N'Department', N'ManagersOnly')");
                         });
                 });
 
@@ -668,6 +684,12 @@ namespace DocuTrack.Infrastructure.Persistence.Migrations
                         .HasMaxLength(70)
                         .HasColumnType("nvarchar(70)")
                         .HasColumnName("full_name");
+
+                    b.Property<bool>("MustChangePassword")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false)
+                        .HasColumnName("must_change_password");
 
                     b.Property<string>("PasswordHash")
                         .IsRequired()

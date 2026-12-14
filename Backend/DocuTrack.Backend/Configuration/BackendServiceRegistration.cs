@@ -6,6 +6,7 @@ using DocuTrack.Backend.Middleware;
 using DocuTrack.Backend.Security;
 using DocuTrack.Domain.Constants;
 using DocuTrack.Domain.Interfaces;
+using DocuTrack.Infrastructure.Persistence;
 using DocuTrack.Infrastructure.Security;
 using DocuTrack.Shared.Models;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -40,6 +41,11 @@ public static class BackendServiceRegistration
 
         services.AddOptions<OpenApiDocumentationOptions>()
             .Bind(configuration.GetSection(OpenApiDocumentationOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        services.AddOptions<BackupOptions>()
+            .Bind(configuration.GetSection(BackupOptions.SectionName))
             .ValidateDataAnnotations()
             .ValidateOnStart();
 
@@ -80,9 +86,30 @@ public static class BackendServiceRegistration
         services.AddSingleton(TimeProvider.System);
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<ISuperAdminBootstrapService, SuperAdminBootstrapService>();
+        services.AddScoped<IDepartmentStore, DepartmentStore>();
+        services.AddScoped<IDepartmentService, DepartmentService>();
+        services.AddScoped<IUserStore, UserStore>();
+        services.AddScoped<IUserService, UserService>();
+        services.AddScoped<ICategoryStore, CategoryStore>();
+        services.AddScoped<ICategoryService, CategoryService>();
+        services.AddScoped<IDashboardStore, DashboardStore>();
+        services.AddScoped<IDashboardService, DashboardService>();
+        services.AddScoped<IDocumentStore, DocumentStore>();
+        services.AddScoped<IDocumentService, DocumentService>();
+        services.AddScoped<IApprovalStore, ApprovalStore>();
+        services.AddScoped<IApprovalService, ApprovalService>();
+        services.AddScoped<IArchiveStore, ArchiveStore>();
+        services.AddScoped<IArchiveService, ArchiveService>();
+        services.AddScoped<IReportStore, ReportStore>();
+        services.AddScoped<IReportService, ReportService>();
+        services.AddScoped<IActivityQueryStore, ActivityQueryStore>();
+        services.AddScoped<IFileStorage, Storage.LocalFileStorage>();
+        services.AddScoped<IDatabaseBackupService, Storage.DatabaseBackupService>();
         services.AddScoped<IDepartmentAuthorizationGuard, AuthorizationGuards>();
         services.AddScoped<IRoleAssignmentGuard, AuthorizationGuards>();
         services.AddScoped<ISelfApprovalGuard, AuthorizationGuards>();
+        services.AddScoped<IUserAdministrationGuard, AuthorizationGuards>();
+        services.AddScoped<ICategoryAccessGuard, AuthorizationGuards>();
 
         if (environment.IsDevelopment())
         {

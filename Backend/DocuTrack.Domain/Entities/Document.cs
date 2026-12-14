@@ -14,6 +14,8 @@ public class Document
     public string ReferenceNo { get; set; } = string.Empty;
     public DateOnly DocumentDate { get; set; }
     public string Status { get; set; } = string.Empty;
+    public string VisibilityScope { get; set; } = "Private";
+    public bool OfflineAllowed { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
 

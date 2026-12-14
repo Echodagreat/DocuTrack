@@ -319,10 +319,21 @@ namespace DocuTrack.Infrastructure.Persistence.Migrations
                 table: "USERS",
                 columns: new[] { "user_id", "department_id" });
 
-            migrationBuilder.CreateIndex(
-                name: "IX_USER_ROLE_ASSIGNMENTS_role_id",
-                table: "USER_ROLE_ASSIGNMENTS",
-                column: "role_id");
+            // The single-column role index is created by InitialCreate and is not
+            // removed by this migration's Up. Recreate it only if a later corrective
+            // migration already dropped it, so rolling back never hits a duplicate index.
+            migrationBuilder.Sql(
+                @"IF NOT EXISTS
+                  (
+                      SELECT 1
+                      FROM sys.indexes
+                      WHERE name = N'IX_USER_ROLE_ASSIGNMENTS_role_id'
+                        AND object_id = OBJECT_ID(N'dbo.USER_ROLE_ASSIGNMENTS')
+                  )
+                  BEGIN
+                      CREATE INDEX [IX_USER_ROLE_ASSIGNMENTS_role_id]
+                      ON [dbo].[USER_ROLE_ASSIGNMENTS] ([role_id]);
+                  END;");
 
             migrationBuilder.AddForeignKey(
                 name: "FK_ARR_USERS_approver",

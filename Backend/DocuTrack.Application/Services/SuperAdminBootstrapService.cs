@@ -119,6 +119,16 @@ public sealed class SuperAdminBootstrapService : ISuperAdminBootstrapService
         var newHash = _passwordHasher.HashPassword(superAdmin, newPassword);
         await _userAuthStore.UpdatePasswordHashAsync(superAdmin.UserId, newHash, cancellationToken);
 
+        var reloaded = await _userAuthStore.GetByEmailWithAccessAsync(
+            superAdmin.Email,
+            cancellationToken);
+        if (reloaded is null ||
+            _passwordHasher.VerifyPassword(reloaded, reloaded.PasswordHash, newPassword) == PasswordCheckResult.Failed)
+        {
+            throw new InvalidOperationException(
+                "The Development Super Admin password reset could not be verified after persistence.");
+        }
+
         await _auditStore.WriteAsync(
             superAdmin.UserId,
             ActivityTypes.SuperAdminPasswordReset,

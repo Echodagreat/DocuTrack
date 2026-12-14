@@ -152,6 +152,11 @@ public sealed class AuthService : IAuthService
             {
                 var upgradedHash = _passwordHasher.HashPassword(user, password);
                 await _userAuthStore.UpdatePasswordHashAsync(user.UserId, upgradedHash, cancellationToken);
+
+                // The user loaded for verification is detached. Keep the in-memory copy in
+                // sync with the persisted hash so the issued credential stamp matches the
+                // hash that subsequent authenticated requests will load.
+                user.PasswordHash = upgradedHash;
             }
 
             var token = _jwtTokenService.GenerateAccessToken(user);
@@ -290,6 +295,7 @@ public sealed class AuthService : IAuthService
             DepartmentId = user.DepartmentId,
             DepartmentName = user.Department?.DepartmentName,
             AccountStatus = user.AccountStatus,
+            MustChangePassword = user.MustChangePassword,
             Roles = roles
         };
     }

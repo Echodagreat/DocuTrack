@@ -141,6 +141,7 @@ public sealed class UserAuthStore : IUserAuthStore
             ?? throw new KeyNotFoundException("User account was not found.");
 
         user.PasswordHash = newPasswordHash;
+        user.MustChangePassword = false;
         await _dbContext.SaveChangesAsync(cancellationToken);
     }
 }

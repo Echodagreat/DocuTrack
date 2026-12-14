@@ -443,10 +443,10 @@ not repurposed by this design.
 At the time this architecture record was first prepared, the working copy's
 `appsettings.Development.json` contained a connection string targeting
 `localhost;Database=DocuTrack` and a storage-root string under
-`D:\\Codes\\C#\\DocuTrack\\Storage`. The subsequent authorized Development
+`<PROTECTED_STORAGE_ROOT>`. The subsequent authorized Development
 Environment Safety remediation removed that connection target and replaced
 the configured storage root with
-`D:\\Codes\\C#\\DocuTrack_DevelopmentStorage`. Current runtime and design-time
+`<DEVELOPMENT_STORAGE_ROOT>`. Current runtime and design-time
 database target validation permits only `localhost` and
 `DocuTrack_Development`; the design-time factory has no fallback. These
 safeguards do not provision either target or guarantee that the approved

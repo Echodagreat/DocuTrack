@@ -29,3 +29,13 @@ public sealed class OpenApiDocumentationOptions
     public string Title { get; set; } = "DocuTrack API";
     public string Version { get; set; } = "v1";
 }
+
+/// <summary>
+/// Configuration options for local development database backups.
+/// </summary>
+public sealed class BackupOptions
+{
+    public const string SectionName = "Backup";
+
+    public string Directory { get; set; } = "D:\\Codes\\C#\\DocuTrack_DevelopmentBackups";
+}

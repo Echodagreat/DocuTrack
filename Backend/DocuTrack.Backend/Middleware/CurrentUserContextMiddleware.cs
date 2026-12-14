@@ -38,12 +38,29 @@ public sealed class CurrentUserContextMiddleware
 
             try
             {
-                context.Items[ContextItemKey] = await authService.GetCurrentUserAsync(
+                var currentUser = await authService.GetCurrentUserAsync(
                     userId,
                     tokenId,
                     credentialStamp,
                     context.RequestAborted);
+                context.Items[ContextItemKey] = currentUser;
                 context.Items[TokenContextItemKey] = new AuthenticatedTokenContext(tokenId);
+
+                if (currentUser.MustChangePassword &&
+                    !IsPasswordChangeAllowedPath(context.Request.Path))
+                {
+                    context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                    context.Response.ContentType = "application/json";
+                    await context.Response.WriteAsJsonAsync(new
+                    {
+                        statusCode = StatusCodes.Status403Forbidden,
+                        errorCode = "PasswordChangeRequired",
+                        message = "You must change your temporary password before using DocuTrack.",
+                        traceId = context.TraceIdentifier,
+                        timestampUtc = DateTime.UtcNow
+                    });
+                    return;
+                }
             }
             catch (AuthenticationFailedException)
             {
@@ -61,4 +78,12 @@ public sealed class CurrentUserContextMiddleware
     }
 
     public sealed record AuthenticatedTokenContext(string TokenId);
+
+    private static bool IsPasswordChangeAllowedPath(PathString path)
+    {
+        return path.StartsWithSegments("/api/auth/me", StringComparison.OrdinalIgnoreCase) ||
+               path.StartsWithSegments("/api/auth/change-password", StringComparison.OrdinalIgnoreCase) ||
+               path.StartsWithSegments("/api/auth/logout", StringComparison.OrdinalIgnoreCase) ||
+               path.StartsWithSegments("/health", StringComparison.OrdinalIgnoreCase);
+    }
 }

@@ -43,6 +43,12 @@ public sealed class LoginResponse
     public string TokenType { get; init; } = "Bearer";
     public DateTime ExpiresAtUtc { get; init; }
     public AuthenticatedUserDto User { get; init; } = new();
+
+    /// <summary>
+    /// True when an administrator created or reset the account and the user must
+    /// choose a new password before using the application.
+    /// </summary>
+    public bool MustChangePassword => User.MustChangePassword;
 }
 
 /// <summary>
@@ -56,6 +62,7 @@ public sealed class AuthenticatedUserDto
     public int? DepartmentId { get; init; }
     public string? DepartmentName { get; init; }
     public string AccountStatus { get; init; } = string.Empty;
+    public bool MustChangePassword { get; init; }
     public IReadOnlyList<UserRoleClaimDto> Roles { get; init; } = Array.Empty<UserRoleClaimDto>();
 }
 

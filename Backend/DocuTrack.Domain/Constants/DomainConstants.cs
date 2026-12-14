@@ -73,6 +73,27 @@ public static class DocumentStatuses
 }
 
 /// <summary>
+/// Approved document visibility scopes. The backend evaluates visibility on every read.
+/// </summary>
+public static class DocumentVisibilities
+{
+    public const string Private = "Private";
+    public const string Department = "Department";
+    public const string ManagersOnly = "ManagersOnly";
+
+    public static bool IsValid(string? value) =>
+        string.Equals(value, Private, StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(value, Department, StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(value, ManagersOnly, StringComparison.OrdinalIgnoreCase);
+
+    public static string Normalize(string? value) =>
+        string.Equals(value, Private, StringComparison.OrdinalIgnoreCase) ? Private :
+        string.Equals(value, Department, StringComparison.OrdinalIgnoreCase) ? Department :
+        string.Equals(value, ManagersOnly, StringComparison.OrdinalIgnoreCase) ? ManagersOnly :
+        Private;
+}
+
+/// <summary>
 /// Allowed status values for approval requests.
 /// </summary>
 public static class ApprovalRequestStatuses
@@ -122,4 +143,30 @@ public static class ActivityTypes
     public const string SuperAdminBootstrapped = "SuperAdminBootstrapped";
     public const string SuperAdminPasswordReset = "SuperAdminPasswordReset";
     public const string AccessDenied = "AccessDenied";
+    public const string DepartmentCreated = "DepartmentCreated";
+    public const string DepartmentUpdated = "DepartmentUpdated";
+    public const string DepartmentStatusChanged = "DepartmentStatusChanged";
+    public const string UserCreated = "UserCreated";
+    public const string UserUpdated = "UserUpdated";
+    public const string UserStatusChanged = "UserStatusChanged";
+    public const string UserPasswordReset = "UserPasswordReset";
+    public const string CategoryCreated = "CategoryCreated";
+    public const string CategoryUpdated = "CategoryUpdated";
+    public const string CategoryDeleted = "CategoryDeleted";
+    public const string DocumentCreated = "DocumentCreated";
+    public const string DocumentUpdated = "DocumentUpdated";
+    public const string DocumentVersionUploaded = "DocumentVersionUploaded";
+    public const string DocumentFileDownloaded = "DocumentFileDownloaded";
+    public const string DocumentSubmittedForApproval = "DocumentSubmittedForApproval";
+    public const string ApprovalApproved = "ApprovalApproved";
+    public const string ApprovalRejected = "ApprovalRejected";
+    public const string ApprovalWithdrawn = "ApprovalWithdrawn";
+    public const string ApprovalRoutingRuleCreated = "ApprovalRoutingRuleCreated";
+    public const string ApprovalRoutingRuleUpdated = "ApprovalRoutingRuleUpdated";
+    public const string ApprovalRoutingRuleDeleted = "ApprovalRoutingRuleDeleted";
+    public const string DocumentArchived = "DocumentArchived";
+    public const string ReportGenerated = "ReportGenerated";
+    public const string DatabaseBackupCreated = "DatabaseBackupCreated";
+    public const string DatabaseBackupFailed = "DatabaseBackupFailed";
+    public const string DatabaseRestoreVerified = "DatabaseRestoreVerified";
 }

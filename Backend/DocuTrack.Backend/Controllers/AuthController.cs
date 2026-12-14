@@ -114,6 +114,7 @@ public sealed class AuthController : ControllerBase
             DepartmentId = user.DepartmentId,
             DepartmentName = user.DepartmentName,
             AccountStatus = user.AccountStatus,
+            MustChangePassword = user.MustChangePassword,
             Roles = user.Roles
                 .Select(role => new UserRoleClaimDto
                 {

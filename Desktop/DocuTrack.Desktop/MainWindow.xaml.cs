@@ -1,24 +1,55 @@
-﻿using System.Text;
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
+﻿using System.Windows;
+using DocuTrack.Desktop.ViewModels;
+using DocuTrack.Desktop.Views;
 
-namespace DocuTrack.Desktop
+namespace DocuTrack.Desktop;
+
+public partial class MainWindow : Window
 {
-    /// <summary>
-    /// Interaction logic for MainWindow.xaml
-    /// </summary>
-    public partial class MainWindow : Window
+    private MainViewModel? _viewModel;
+
+    public MainWindow()
     {
-        public MainWindow()
+        InitializeComponent();
+        Loaded += OnLoaded;
+        Closed += OnClosed;
+    }
+
+    private void OnLoaded(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is not MainViewModel viewModel || ReferenceEquals(_viewModel, viewModel))
         {
-            InitializeComponent();
+            return;
+        }
+
+        _viewModel = viewModel;
+        _viewModel.ChangePasswordRequested += OpenChangePasswordDialog;
+    }
+
+    private void OnClosed(object? sender, EventArgs e)
+    {
+        if (_viewModel is not null)
+        {
+            _viewModel.ChangePasswordRequested -= OpenChangePasswordDialog;
+        }
+    }
+
+    private void OpenChangePasswordDialog()
+    {
+        var dialog = new ChangePasswordWindow(App.Api)
+        {
+            Owner = this
+        };
+
+        if (dialog.ShowDialog() == true)
+        {
+            MessageBox.Show(
+                "Your password was changed. Please sign in again with the new password.",
+                "Password changed",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+
+            _viewModel?.EndSessionLocally();
         }
     }
 }

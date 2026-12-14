@@ -12,6 +12,7 @@ public class User
     public string Email { get; set; } = string.Empty;
     public string PasswordHash { get; set; } = string.Empty;
     public string AccountStatus { get; set; } = string.Empty;
+    public bool MustChangePassword { get; set; }
 
     public Department? Department { get; set; }
     public ICollection<UserRoleAssignment> RoleAssignments { get; set; } = new List<UserRoleAssignment>();

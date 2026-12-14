@@ -50,7 +50,7 @@ The approved isolated Development targets are:
 
 - SQL Server endpoint: `localhost`
 - SQL Server catalog: `DocuTrack_Development`
-- Storage root: `D:\Codes\C#\DocuTrack_DevelopmentStorage`
+- Storage root: `<DEVELOPMENT_STORAGE_ROOT>`
 
 The protected `DocuTrack` catalog and the protected workspace storage root are
 prohibited. The base appsettings file must not contain a fallback connection

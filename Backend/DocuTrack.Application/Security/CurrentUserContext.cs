@@ -19,6 +19,7 @@ public sealed class CurrentUserContext
     public int? DepartmentId { get; init; }
     public string? DepartmentName { get; init; }
     public string AccountStatus { get; init; } = string.Empty;
+    public bool MustChangePassword { get; init; }
     public IReadOnlyList<RoleAssignmentSnapshot> Roles { get; init; } = Array.Empty<RoleAssignmentSnapshot>();
 
     public bool IsActive =>
@@ -43,4 +44,22 @@ public sealed class CurrentUserContext
         Roles.Any(r =>
             string.Equals(r.RoleScope, RoleScopes.Department, StringComparison.OrdinalIgnoreCase) &&
             r.DepartmentId == departmentId);
+
+    public bool IsDepartmentAdmin =>
+        DepartmentId is int departmentId &&
+        HasDepartmentRole(RoleNames.DepartmentAdmin, departmentId);
+
+    public bool IsApprover =>
+        DepartmentId is int departmentId &&
+        HasDepartmentRole(RoleNames.Approver, departmentId);
+
+    public bool IsRecordsManager =>
+        DepartmentId is int departmentId &&
+        HasDepartmentRole(RoleNames.RecordsManager, departmentId);
+
+    public bool HasDepartmentRoleInAnyScope(string roleName) =>
+        Roles.Any(r =>
+            string.Equals(r.RoleName, roleName, StringComparison.OrdinalIgnoreCase) &&
+            string.Equals(r.RoleScope, RoleScopes.Department, StringComparison.OrdinalIgnoreCase) &&
+            r.DepartmentId == DepartmentId);
 }

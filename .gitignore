@@ -3,13 +3,54 @@
 .vs/
 **/.vs/
 **/TestResults/
+**/artifacts/
 *.user
 *.suo
+*.csproj.user
 *.cache
 *.log
+Thumbs.db
+.DS_Store
+.idea/
 .env
 .env.*
 !.env.example
 **/secrets*.json
 **/appsettings.*.local.json
 **/appsettings.Local.json
+**/appsettings.Development.json
+Desktop/DocuTrack.Desktop/appsettings.json
+**/UserSecrets/
+**/.usersecrets/
+
+# Local databases, backups, and runtime document storage
+*.mdf
+*.ldf
+*.bak
+*.bacpac
+*.db
+*.sqlite
+*.sqlite3
+**/uploads/
+**/uploaded-documents/
+**/development-storage/
+**/DevelopmentStorage/
+**/runtime-storage/
+**/database-backups/
+
+# One-off QA upload fixture not referenced by the preserved verification scripts
+/TEMP_ISOLATION_QA_DOWNLOAD_20261214_v1.txt
+
+# Presentation transfer artifacts; keep outside source publication
+/DocuTrack_DevelopmentStorage/
+/DocuTrack_Database.rar
+/DocuTrack_Documents.rar
+
+# Development QA artifacts excluded from the initial source publication
+/scripts/IsolationApiCheck.ps1
+/scripts/RunTargetedVerification.ps1
+/Documentation/Evidence/MILESTONE5_ISOLATION_API_CHECK_2026-12-14.txt
+/Documentation/Evidence/MILESTONE5_TARGETED_VERIFICATION_2026-12-14.txt
+/Documentation/MILESTONE5_QA_CLOSURE_REPORT.md
+/Documentation/MILESTONE5_REMAINING_SECURITY_VERIFICATION_PLAN.md
+/TEMP_DEV_WORKFLOW_FIXTURE.txt

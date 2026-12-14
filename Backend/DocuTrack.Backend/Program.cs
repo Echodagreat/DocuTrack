@@ -52,6 +52,35 @@ app.UseAuthorization();
 
 app.MapControllers();
 
+var resetDevelopmentSuperAdmin = args.Any(argument =>
+    string.Equals(argument, "--reset-development-super-admin-password", StringComparison.Ordinal));
+
+if (resetDevelopmentSuperAdmin)
+{
+    if (!app.Environment.IsDevelopment())
+    {
+        throw new InvalidOperationException(
+            "The Development Super Admin password reset command is unavailable outside Development.");
+    }
+
+    var resetConnectionString = builder.Configuration.GetConnectionString(
+        DependencyInjection.ConnectionStringName);
+    var temporaryPassword = DevelopmentPasswordGenerator.Generate();
+
+    await using var resetScope = app.Services.CreateAsyncScope();
+    var resetService = resetScope.ServiceProvider.GetRequiredService<ISuperAdminBootstrapService>();
+    await resetService.ResetDevelopmentSuperAdminPasswordAsync(
+        isDevelopment: true,
+        newPassword: temporaryPassword,
+        runtimeConnectionString: resetConnectionString);
+
+    // This one-time CLI output is the user delivery channel. Never send the
+    // generated credential to ILogger or store it in source/configuration.
+    Console.WriteLine("Development Super Admin password reset succeeded.");
+    Console.WriteLine("Temporary password (shown once): " + temporaryPassword);
+    return;
+}
+
 if (app.Environment.IsDevelopment())
 {
     _ = app.Services.GetRequiredService<IOptions<JwtOptions>>().Value;

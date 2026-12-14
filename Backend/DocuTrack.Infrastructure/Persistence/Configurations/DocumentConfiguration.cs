@@ -13,6 +13,9 @@ public class DocumentConfiguration : IEntityTypeConfiguration<Document>
             t.HasCheckConstraint(
                 "CK_DOCUMENTS_status",
                 "[status] IN (N'Draft', N'PendingApproval', N'Approved', N'Rejected', N'Archived')");
+            t.HasCheckConstraint(
+                "CK_DOCUMENTS_visibility_scope",
+                "[visibility_scope] IN (N'Private', N'Department', N'ManagersOnly')");
         });
 
         builder.HasKey(d => d.DocumentId)
@@ -57,6 +60,17 @@ public class DocumentConfiguration : IEntityTypeConfiguration<Document>
         builder.Property(d => d.Status)
             .HasColumnName("status")
             .HasMaxLength(30)
+            .IsRequired();
+
+        builder.Property(d => d.VisibilityScope)
+            .HasColumnName("visibility_scope")
+            .HasMaxLength(20)
+            .HasDefaultValue("Private")
+            .IsRequired();
+
+        builder.Property(d => d.OfflineAllowed)
+            .HasColumnName("offline_allowed")
+            .HasDefaultValue(false)
             .IsRequired();
 
         builder.Property(d => d.CreatedAt)

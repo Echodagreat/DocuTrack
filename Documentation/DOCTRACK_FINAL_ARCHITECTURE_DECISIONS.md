@@ -31,7 +31,7 @@ Status labels used throughout:
 foundation while defining a safe path toward document visibility, offline
 drafts, and synchronization. Owner approval of a design is not approval to
 implement it. The working copy is the only authorized project workspace;
-`D:\Codes\C#\DocuTrack` and its storage are protected.
+`<PROTECTED_ORIGINAL_ROOT>` and its storage are protected.
 
 **EXISTING — VERIFIED IN WORKING COPY:** The MILESTONE5 completion record says
 authentication/security implementation was accepted for milestone handoff, but
@@ -534,7 +534,7 @@ or any implementation/migration authorization boundary.
 1. Approve and provision a distinct isolated development database/catalog,
    never `DocuTrack`.
 2. The approved development storage path is already selected as
-   `D:\Codes\C#\DocuTrack_DevelopmentStorage`; the directory remains
+   `<DEVELOPMENT_STORAGE_ROOT>`; the directory remains
    unprovisioned. Provision it only with separate authorization, outside the
    protected original tree; selecting the path did not create the directory.
 3. Configure secrets only through approved User Secrets/environment/managed

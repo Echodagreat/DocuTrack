@@ -1,10 +1,14 @@
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Cryptography;
 using DocuTrack.Application.Services;
 using DocuTrack.Domain.Constants;
 using DocuTrack.Domain.Entities;
 using DocuTrack.Domain.Exceptions;
 using DocuTrack.Domain.Interfaces;
+using DocuTrack.Infrastructure.Persistence;
 using DocuTrack.Infrastructure.Security;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
 namespace DocuTrack.Security.Tests;
@@ -103,6 +107,101 @@ public sealed class AuthServiceTests
 
         var context = await fixture.Service.GetCurrentUserAsync(17, "current-jti", "valid-stamp");
         Assert.Equal(17, context.UserId);
+    }
+
+    [Fact]
+    public async Task LoginWithRehashedPasswordIssuesTokenThatRemainsValid()
+    {
+        var databaseName = Guid.NewGuid().ToString();
+        var dbOptions = new DbContextOptionsBuilder<DocuTrackDbContext>()
+            .UseInMemoryDatabase(databaseName)
+            .Options;
+        await using var dbContext = new DocuTrackDbContext(dbOptions);
+
+        var department = new Department
+        {
+            DepartmentId = 8,
+            DepartmentName = "Operations",
+            DepartmentStatus = DepartmentStatuses.Active
+        };
+        var role = new Role
+        {
+            RoleId = 3,
+            RoleName = RoleNames.DepartmentUser,
+            RoleScope = RoleScopes.Department
+        };
+        var user = new User
+        {
+            UserId = 17,
+            DepartmentId = 8,
+            ScopeDepartmentKey = 8,
+            FullName = "Staff Member",
+            Email = "staff@example.test",
+            AccountStatus = AccountStatuses.Active,
+            Department = department
+        };
+        var oldHasher = new PasswordHashingService(
+            Options.Create(new PasswordHasherOptions { IterationCount = 500 }));
+        user.PasswordHash = oldHasher.HashPassword(user, "Correct!Password2026");
+        user.RoleAssignments.Add(new UserRoleAssignment
+        {
+            AssignmentId = 1,
+            UserId = user.UserId,
+            RoleId = role.RoleId,
+            DepartmentId = department.DepartmentId,
+            ScopeDepartmentKey = department.DepartmentId,
+            AssignmentScope = RoleScopes.Department,
+            AssignedAt = DateTime.UtcNow,
+            User = user,
+            Role = role,
+            Department = department
+        });
+        dbContext.Departments.Add(department);
+        dbContext.Roles.Add(role);
+        dbContext.Users.Add(user);
+        await dbContext.SaveChangesAsync();
+
+        var currentHasher = new PasswordHashingService(
+            Options.Create(new PasswordHasherOptions { IterationCount = 1_000 }));
+        var jwtOptions = new JwtOptions
+        {
+            Issuer = "DocuTrack.Tests",
+            Audience = "DocuTrack.TestClient",
+            SigningKey = Convert.ToHexString(RandomNumberGenerator.GetBytes(32)),
+            AccessTokenLifetimeMinutes = 5
+        };
+        var service = new AuthService(
+            new UserAuthStore(dbContext),
+            currentHasher,
+            new JwtTokenService(Options.Create(jwtOptions), TimeProvider.System),
+            new FakeLoginAttemptTracker(),
+            new FakeActivityAuditStore());
+
+        var oldHash = user.PasswordHash;
+        var login = await service.LoginAsync(
+            "staff@example.test",
+            "Correct!Password2026",
+            "192.0.2.12");
+
+        var persistedHash = await dbContext.Users
+            .AsNoTracking()
+            .Where(account => account.UserId == user.UserId)
+            .Select(account => account.PasswordHash)
+            .SingleAsync();
+        Assert.NotEqual(oldHash, persistedHash);
+        Assert.Equal(
+            PasswordCheckResult.Success,
+            currentHasher.VerifyPassword(user, persistedHash, "Correct!Password2026"));
+
+        var jwt = new JwtSecurityTokenHandler { MapInboundClaims = false }
+            .ReadJwtToken(login.AccessToken);
+        var tokenId = jwt.Claims.Single(claim => claim.Type == JwtRegisteredClaimNames.Jti).Value;
+        var stamp = jwt.Claims.Single(claim => claim.Type == "credential_stamp").Value;
+
+        var currentUser = await service.GetCurrentUserAsync(user.UserId, tokenId, stamp);
+
+        Assert.Equal(user.UserId, currentUser.UserId);
+        Assert.Equal(department.DepartmentId, currentUser.DepartmentId);
     }
 
     private static AuthFixture CreateFixture(

@@ -66,11 +66,11 @@ No database schema changes or migrations were made during the Milestone 5 securi
 
 Milestone 5 work was performed in the working copy:
 
-`D:\Codes\C#\DocuTrack_Milestone5_WorkingCopy`
+`<WORKING_COPY_ROOT>`
 
 The protected original project remains:
 
-`D:\Codes\C#\DocuTrack`
+`<PROTECTED_ORIGINAL_ROOT>`
 
 This completion record is created only in the working copy. The original project must not be modified.
 
